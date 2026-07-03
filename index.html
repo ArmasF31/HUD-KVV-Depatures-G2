@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
+    <title>KVV Departures</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
+      
+      html, body {
+        margin: 0;
+        height: 100%;
+        background: radial-gradient(circle at top, #142319 0%, #0d0f0e 100%);
+        color: #e2e8f0;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+        touch-action: manipulation;
+        -webkit-text-size-adjust: 100%;
+        overscroll-behavior: none;
+      }
+
+      #app {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 24px;
+        box-sizing: border-box;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 24px;
+      }
+
+      h1 {
+        font-size: 24px;
+        font-weight: 700;
+        margin: 0 0 6px 0;
+        background: linear-gradient(135deg, #00FF66 0%, #00cc52 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 0 20px rgba(0, 255, 102, 0.2);
+        letter-spacing: -0.5px;
+      }
+
+      header p {
+        color: #718096;
+        font-size: 13px;
+        margin: 0;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 600;
+      }
+
+      .card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(0, 255, 102, 0.15);
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 16px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        transition: transform 0.2s, border-color 0.2s;
+      }
+
+      .card:active {
+        transform: scale(0.99);
+      }
+
+      .card-title {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: #718096;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .live-badge {
+        background: rgba(0, 255, 102, 0.1);
+        color: #00FF66;
+        padding: 2px 8px;
+        border-radius: 99px;
+        font-size: 9px;
+        font-weight: 700;
+        border: 1px solid rgba(0, 255, 102, 0.2);
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.6; }
+      }
+
+      .location-info {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .location-coord {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 15px;
+        color: #e2e8f0;
+      }
+
+      .station-name {
+        font-size: 18px;
+        font-weight: 600;
+        color: #00FF66;
+        margin-bottom: 4px;
+      }
+
+      .station-dist {
+        font-size: 13px;
+        color: #a0aec0;
+      }
+
+      .departure-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .departure-item:last-child {
+        border-bottom: none;
+      }
+
+      .dep-route {
+        display: inline-block;
+        background: #1a3a2a;
+        color: #00FF66;
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 700;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 13px;
+        min-width: 28px;
+        text-align: center;
+        border: 1px solid rgba(0, 255, 102, 0.2);
+      }
+
+      .dep-details {
+        flex: 1;
+        margin-left: 12px;
+        text-align: left;
+      }
+
+      .dep-dest {
+        font-size: 14px;
+        font-weight: 500;
+        color: #e2e8f0;
+      }
+
+      .dep-time {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 14px;
+        font-weight: 700;
+        text-align: right;
+      }
+
+      .dep-live-time {
+        color: #00FF66;
+      }
+
+      .dep-delay {
+        font-size: 11px;
+        color: #e53e3e;
+        margin-left: 4px;
+      }
+
+      .status-text {
+        font-size: 13px;
+        color: #718096;
+        margin-top: 8px;
+        text-align: center;
+      }
+
+      #status-val {
+        font-weight: 700;
+        color: #00FF66;
+      }
+
+      .footer {
+        margin-top: auto;
+        text-align: center;
+        padding: 16px 0;
+        color: #4a5568;
+        font-size: 11px;
+      }
+
+      .footer a {
+        color: #00FF66;
+        text-decoration: none;
+      }
+
+      button.refresh-btn {
+        background: linear-gradient(135deg, #00FF66 0%, #00cc52 100%);
+        color: #0d0f0e;
+        border: none;
+        border-radius: 12px;
+        padding: 14px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.1s, opacity 0.2s;
+        box-shadow: 0 4px 15px rgba(0, 255, 102, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        margin-top: 16px;
+      }
+
+      button.refresh-btn:active {
+        transform: scale(0.98);
+      }
+
+      .empty-state {
+        color: #718096;
+        padding: 24px 0;
+        font-size: 14px;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <header>
+        <p>G2 Smart Glasses Plugin</p>
+        <h1>KVV Departures</h1>
+      </header>
+
+      <!-- Geolocation Card -->
+      <div class="card">
+        <div class="card-title">
+          <span>GPS Geolocation</span>
+          <span class="live-badge" id="gps-status">Active</span>
+        </div>
+        <div class="location-info">
+          <div class="location-coord" id="coords-val">Waiting for GPS...</div>
+          <div class="station-dist" id="accuracy-val">Accuracy: --</div>
+          
+          <div style="margin-top: 14px; text-align: left;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+              <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #718096; letter-spacing: 1px;">Station Selection Mode</span>
+              <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #00FF66; cursor: pointer; user-select: none;">
+                <input type="checkbox" id="gps-auto-toggle" checked style="width: 16px; height: 16px; accent-color: #00FF66; cursor: pointer;" />
+                <span>GPS Auto</span>
+              </label>
+            </div>
+            
+            <div id="station-presets-list" style="display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto; padding: 10px; background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(0, 255, 102, 0.15); border-radius: 10px;">
+              <!-- Dynamically populated stop presets with checkboxes -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nearest Stop Card -->
+      <div class="card">
+        <div class="card-title">Nearest Stop</div>
+        <div id="station-val">
+          <div class="empty-state">No station resolved yet</div>
+        </div>
+      </div>
+
+      <!-- Departures Preview Card -->
+      <div class="card" style="flex: 1; min-height: 180px; display: flex; flex-direction: column;">
+        <div class="card-title">
+          <span>Glasses Display Preview</span>
+          <span class="live-badge">Mono G2</span>
+        </div>
+        <div id="departures-list" style="flex: 1; overflow-y: auto;">
+          <div class="empty-state">No departures loaded</div>
+        </div>
+      </div>
+
+      <button class="refresh-btn" id="refresh-btn">
+        <span>Refresh Departures</span>
+      </button>
+
+      <div class="status-text">
+        System Status: <span id="status-val">Initializing...</span>
+      </div>
+
+      <div class="footer">
+        Powered by <a href="https://v6.db.transport.rest/" target="_blank">transport.rest</a> & Even Hub SDK
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

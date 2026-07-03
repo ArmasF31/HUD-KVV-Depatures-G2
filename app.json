@@ -1,0 +1,27 @@
+{
+  "package_id": "com.armas.kvvdepartures",
+  "edition": "202601",
+  "name": "KVV Departures",
+  "version": "2.0.15",
+  "min_app_version": "2.0.0",
+  "min_sdk_version": "0.0.11",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "network",
+      "desc": "Access live Karlsruhe public transit stops and departures directly or via CORS proxies.",
+      "whitelist": [
+        "https://corsproxy.io",
+        "https://www.kvv.de",
+        "https://api.codetabs.com"
+      ]
+    },
+    {
+      "name": "location",
+      "desc": "Uses GPS location to query the closest tram stops."
+    }
+  ],
+  "supported_languages": [
+    "en"
+  ]
+}
